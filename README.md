@@ -8,7 +8,7 @@ Gibt es eine Mod nicht für die Zielversion, kann ModSync versuchen, sie **selbs
 
 ## Download & erster Start
 
-Den Installer `ModSync_x.y.z_x64-setup.exe` herunterladen und starten.
+Den Installer `ModSync_x.y.z_x64-setup.exe` herunterladen und starten. Eine neue Version wird einfach über die alte installiert. Einstellungen und CurseForge-Key bleiben erhalten.
 
 ### „Der Computer wurde durch Windows geschützt“
 
@@ -47,6 +47,18 @@ Prüfen unter Windows: `Get-FileHash .\ModSync_0.2.0_x64-setup.exe`
 - **Gesperrte CurseForge-Downloads:** Manche Autoren verbieten Downloads über Drittprogramme. ModSync zeigt dann einen Link zur Download-Seite an, statt die Sperre zu umgehen.
 - **Bericht kopieren:** Eine Liste aller Mods mit Status und Link für die Zwischenablage.
 - **Sicherer API-Key:** Der CurseForge-API-Key liegt im Windows-Anmeldeinformationsspeicher, nicht in einer Datei.
+- **Weitere Dateien übernehmen (ab 0.3):** Neben den Mods kannst du auswählen, was aus der alten Instanz mit in die neue kommt:
+  - Minecraft-Einstellungen & Tastenbelegung (`options.txt`)
+  - Mod-Configs (`config/`)
+  - Server-Liste (`servers.dat`)
+  - Ressourcen- und Shaderpakete
+  - Screenshots
+  - Welten (`saves/`)
+  - Litematica-Schematics
+  - Karten-Daten (Xaero, JourneyMap, VoxelMap)
+  - weitere Mod-Ordner
+
+  Für jede Kategorie siehst du Anzahl, Größe und wie viele Dateien es im Ziel schon gibt. Vorhandene Dateien werden entweder behalten oder überschrieben. Beim Überschreiben wird vorher eine Sicherung in `.modsync-backup` angelegt. Die alte Instanz bleibt unverändert.
 - **Einstellungen:** Ordner, Version, Loader und Optionen werden gespeichert.
 
 ## Selbst bauen (experimentell, ab 0.2)
@@ -114,8 +126,8 @@ npm run tauri build
 
 Nach `npm run tauri build` liegen hier:
 
-- Installer (NSIS): `src-tauri\target\release\bundle\nsis\ModSync_0.2.0_x64-setup.exe`
-- MSI: `src-tauri\target\release\bundle\msi\ModSync_0.2.0_x64_en-US.msi`
+- Installer (NSIS): `src-tauri\target\release\bundle\nsis\ModSync_0.3.0_x64-setup.exe`
+- MSI: `src-tauri\target\release\bundle\msi\ModSync_0.3.0_x64_en-US.msi`
 - Programm ohne Installation: `src-tauri\target\release\modsync.exe`
 
 Der erste Build dauert einige Minuten, weil alle Rust-Abhängigkeiten kompiliert werden.
@@ -137,6 +149,12 @@ Modrinth funktioniert sofort. Für CurseForge braucht man einen eigenen, kostenl
 5. **Mods installieren**
 
 Bei „Manuell laden“ öffnet der Link die passende Datei-Seite auf CurseForge.
+
+6. Optional: **Weitere Dateien übernehmen …** – Configs, Einstellungen, Screenshots usw. auswählen und in die neue Instanz kopieren. Dafür müssen Quelle und Ziel jeweils der `mods`-Ordner einer Instanz sein, denn ModSync nimmt den Ordner darüber als Instanzordner.
+
+![Weitere Dateien übernehmen](docs/migrate.png)
+
+**Tastenbelegung & Einstellungen:** Die `options.txt` einfach mitnehmen. Minecraft wandelt eine Datei aus einer älteren Version beim ersten Start selbst um. Eine Extra-Mod ist dafür nicht nötig. Mods wie *StandardSettings* (setzt Einstellungen bei jeder neuen Welt zurück, für Speedruns) oder *Default Options* (Standardwerte für Modpacks) sind für etwas anderes gedacht. Ihre Dateien liegen im `config`-Ordner und werden mit den Configs übernommen.
 
 ## Wie die Suche funktioniert
 
@@ -179,6 +197,7 @@ modsync/
 │  ├─ Results.tsx          Ergebnisliste mit Filtern
 │  ├─ SettingsDialog.tsx   CurseForge-Key
 │  ├─ BuildDialog.tsx      Selbst bauen / Versionssperre aufheben
+│  ├─ MigrateDialog.tsx    Weitere Dateien übernehmen
 │  └─ api.ts               Typen + Aufrufe ins Rust-Backend
 └─ src-tauri/              Rust-Backend
    ├─ src/scan.rs          JAR-Scan, Hashes, Metadaten
@@ -194,6 +213,7 @@ modsync/
    ├─ src/gradle.rs        Build ausführen, Fehler zusammenfassen
    ├─ src/builder.rs       Ablauf „Selbst bauen“
    ├─ src/overrides.rs     Versionssperre per Dependency Override
+   ├─ src/migrate.rs       Weitere Dateien übernehmen (Configs, options.txt, …)
    └─ tests/               End-to-End-Tests gegen nachgebaute APIs
 ```
 

@@ -18,6 +18,7 @@ import {
 import Results from "./Results";
 import SettingsDialog from "./SettingsDialog";
 import BuildDialog from "./BuildDialog";
+import MigrateDialog from "./MigrateDialog";
 import type { ResultRow } from "./api";
 
 const DEFAULT_SETTINGS: Settings = {
@@ -87,6 +88,7 @@ export default function App() {
   const [cfKey, setCfKey] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [buildRow, setBuildRow] = useState<ResultRow | null>(null);
+  const [showMigrate, setShowMigrate] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
 
   // ---- Start ----------------------------------------------------------------------------
@@ -296,6 +298,8 @@ export default function App() {
         return `Suche Versionen: ${progress.done}/${progress.total} – ${progress.label}`;
       case "dependencies":
         return "Abhängigkeiten werden aufgelöst …";
+      case "migrate":
+        return "Dateien werden kopiert …";
       case "install":
         return progress.done < progress.total
           ? `Lade herunter: ${progress.done + 1}/${progress.total} – ${progress.label}`
@@ -546,6 +550,15 @@ export default function App() {
                   Besser einen eigenen Ordner für die neue Version wählen.
                 </div>
               )}
+              <div className="spacer-bar" />
+              <button
+                className="btn"
+                disabled={!!busy || !settings.targetDir || !settings.sourceDir || sameFolder}
+                title="Configs, Einstellungen, Screenshots, Welten … von der alten in die neue Instanz kopieren"
+                onClick={() => setShowMigrate(true)}
+              >
+                Weitere Dateien übernehmen …
+              </button>
               <button
                 className="btn primary"
                 disabled={!!busy || installable.length === 0 || !settings.targetDir}
@@ -565,6 +578,15 @@ export default function App() {
           targetDir={settings.targetDir}
           onPickTargetDir={pickTargetDir}
           onClose={() => setBuildRow(null)}
+          onDone={(m) => setNotice(m)}
+        />
+      )}
+
+      {showMigrate && (
+        <MigrateDialog
+          sourceDir={settings.sourceDir}
+          targetDir={settings.targetDir}
+          onClose={() => setShowMigrate(false)}
           onDone={(m) => setNotice(m)}
         />
       )}

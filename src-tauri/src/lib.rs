@@ -4,6 +4,7 @@ pub mod gradle;
 pub mod http;
 pub mod install;
 pub mod jdk;
+pub mod migrate;
 pub mod modrinth;
 pub mod models;
 pub mod overrides;
@@ -279,6 +280,45 @@ fn build_install(app: AppHandle, jar: String, target_dir: String) -> Result<Stri
     Ok(dest.to_string_lossy().to_string())
 }
 
+// ---- Weitere Dateien übernehmen ----------------------------------------------------------
+
+#[tauri::command]
+async fn migrate_scan(source_dir: String, target_dir: String) -> Result<migrate::ExtrasScan, String> {
+    if source_dir.trim().is_empty() || target_dir.trim().is_empty() {
+        return Err("Bitte Quell- und Zielordner auswählen.".into());
+    }
+    tokio::task::spawn_blocking(move || migrate::scan(&PathBuf::from(source_dir), &PathBuf::from(target_dir)))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn migrate_copy(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    source_dir: String,
+    target_dir: String,
+    ids: Vec<String>,
+    mode: migrate::ConflictMode,
+) -> Result<migrate::CopyResult, String> {
+    let _guard = acquire(&state)?;
+    let cancel = state.cancel.clone();
+    tokio::task::spawn_blocking(move || {
+        migrate::copy(
+            &PathBuf::from(source_dir),
+            &PathBuf::from(target_dir),
+            &ids,
+            mode,
+            |p| {
+                let _ = app.emit("progress", p);
+            },
+            &cancel,
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn override_check(mod_minecraft: Option<String>, target: String) -> Result<(), String> {
     overrides::feasibility(mod_minecraft.as_deref(), &target)
@@ -372,7 +412,9 @@ pub fn run() {
             build_run,
             build_install,
             override_check,
-            override_install
+            override_install,
+            migrate_scan,
+            migrate_copy
         ])
         .run(tauri::generate_context!())
         .expect("ModSync konnte nicht gestartet werden");

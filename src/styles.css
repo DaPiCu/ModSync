@@ -283,3 +283,22 @@ select option { background: var(--panel); }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 .spinner.dark { border-color: rgba(5, 46, 31, 0.3); border-top-color: var(--accent-ink); display: inline-block; vertical-align: -2px; margin-right: 6px; }
 .jdk-line .spinner, .modal-actions .spinner { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+
+/* ---------- Weitere Dateien übernehmen ---------- */
+.mig-list { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mig-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; cursor: pointer; transition: background 0.12s; }
+.mig-item + .mig-item, .mig-toggle + .mig-item { border-top: 1px solid var(--line); }
+.mig-item:hover { background: rgba(255, 255, 255, 0.02); }
+.mig-item.on { background: rgba(52, 211, 153, 0.04); }
+.mig-item input { width: 15px; height: 15px; accent-color: var(--accent); margin: 2px 0 0; cursor: pointer; }
+.mig-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mig-title { font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mig-text .mod-sub { white-space: normal; }
+.mig-size { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; line-height: 1.4; }
+.mig-toggle { width: 100%; text-align: left; background: var(--panel-2); border: 0; padding: 9px 12px; color: var(--muted); cursor: pointer; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.mig-toggle:hover { color: var(--text); }
+.segmented.two.wide-seg { width: 100%; max-width: 460px; }
+.dialog-body > * { flex-shrink: 0; }
+.installbar .path-row.grow { flex-basis: 100%; }
+.installbar .spacer-bar { flex: 1; }
+.spinner.inline { display: inline-block; vertical-align: -2px; margin-right: 6px; }

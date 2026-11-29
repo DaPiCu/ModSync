@@ -103,7 +103,7 @@ export interface InstallResult {
 }
 
 export interface Progress {
-  phase: "identify" | "versions" | "dependencies" | "install";
+  phase: "identify" | "versions" | "dependencies" | "install" | "migrate";
   done: number;
   total: number;
   label: string;
@@ -206,6 +206,40 @@ export interface OverrideResult {
   jarCopied: boolean;
 }
 
+// ---- Weitere Dateien übernehmen ----------------------------------------------------------
+
+export interface ExtraItem {
+  id: string;
+  label: string;
+  description: string;
+  paths: string[];
+  files: number;
+  bytes: number;
+  conflicts: number;
+  defaultSelected: boolean;
+  warning?: string | null;
+  other: boolean;
+}
+
+export interface ExtrasScan {
+  sourceRoot: string;
+  targetRoot: string;
+  items: ExtraItem[];
+  notes: string[];
+}
+
+export type ConflictMode = "skip" | "overwrite";
+
+export interface CopyResult {
+  copied: number;
+  overwritten: number;
+  skipped: number;
+  failed: string[];
+  bytes: number;
+  backupDir?: string | null;
+  cancelled: boolean;
+}
+
 export const api = {
   loadSettings: () => invoke<Settings>("load_settings"),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
@@ -221,6 +255,11 @@ export const api = {
   testCfKey: (key: string | null) => invoke<void>("test_cf_key", { key }),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   openFolder: (path: string) => invoke<void>("open_folder", { path }),
+
+  migrateScan: (sourceDir: string, targetDir: string) =>
+    invoke<ExtrasScan>("migrate_scan", { sourceDir, targetDir }),
+  migrateCopy: (sourceDir: string, targetDir: string, ids: string[], mode: ConflictMode) =>
+    invoke<CopyResult>("migrate_copy", { sourceDir, targetDir, ids, mode }),
 
   buildBranches: (url: string, target: string) => invoke<BranchInfo>("build_branches", { url, target }),
   buildPrepare: (source: BuildSource, targetVersion: string, name: string) =>
@@ -258,5 +297,6 @@ export function errorText(e: unknown): string {
 export function formatSize(bytes: number): string {
   if (!bytes) return "";
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }
