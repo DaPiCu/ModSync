@@ -17,19 +17,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DaPiCu/ModSync/releases/latest"><img alt="Auf GitHub verfügbar" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg"></a>
-  <a href="https://dapicu.com"><img alt="Website" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/website_vector.svg"></a>
-  <a href="https://github.com/DaPiCu"><img alt="Mehr von DaPiCu" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/github-singular_vector.svg"></a>
-</p>
-
-<p align="center">
-  <img alt="Fabric" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg">
-  <img alt="Quilt" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/quilt_vector.svg">
-  <img alt="NeoForge" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg">
-  <img alt="Forge" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/forge_vector.svg">
-  <img alt="PC" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/pc_vector.svg">
-  <img alt="React" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/react_vector.svg">
-  <img alt="TypeScript" height="40" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/typescript_vector.svg">
+  <a href="https://github.com/DaPiCu/ModSync/releases/latest"><img alt="Auf GitHub verfügbar" height="48" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg"></a>
+  <a href="https://dapicu.com"><img alt="Website" height="48" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/website_vector.svg"></a>
+  <img alt="Built with React" height="48" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/react_vector.svg">
+  <img alt="Built with TypeScript" height="48" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/built-with/typescript_vector.svg">
 </p>
 
 ModSync liest den `mods`-Ordner deiner alten Instanz, sucht jede Mod auf **Modrinth** und **CurseForge** für die neue Minecraft-Version und installiert sie in die neue Instanz. Gibt es eine Mod noch nicht, kann ModSync versuchen, sie selbst zu bauen.
