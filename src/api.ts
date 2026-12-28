@@ -206,6 +206,29 @@ export interface OverrideResult {
   jarCopied: boolean;
 }
 
+// ---- Doppelte Mods ---------------------------------------------------------------------
+
+export interface DupFile {
+  fileName: string;
+  version?: string | null;
+  size: number;
+  modified: number;
+  disabled: boolean;
+  keep: boolean;
+}
+
+export interface DupGroup {
+  modId: string;
+  name: string;
+  files: DupFile[];
+}
+
+export interface CleanupResult {
+  moved: string[];
+  failed: string[];
+  backupDir: string;
+}
+
 // ---- Weitere Dateien übernehmen ----------------------------------------------------------
 
 export interface ExtraItem {
@@ -256,6 +279,8 @@ export const api = {
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   openFolder: (path: string) => invoke<void>("open_folder", { path }),
 
+  duplicatesFind: (dir: string, prefer: string[]) => invoke<DupGroup[]>("duplicates_find", { dir, prefer }),
+  duplicatesRemove: (dir: string, files: string[]) => invoke<CleanupResult>("duplicates_remove", { dir, files }),
   migrateScan: (sourceDir: string, targetDir: string) =>
     invoke<ExtrasScan>("migrate_scan", { sourceDir, targetDir }),
   migrateCopy: (sourceDir: string, targetDir: string, ids: string[], mode: ConflictMode) =>

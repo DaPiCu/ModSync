@@ -1,5 +1,6 @@
 pub mod builder;
 pub mod curseforge;
+pub mod duplicates;
 pub mod gradle;
 pub mod http;
 pub mod install;
@@ -280,6 +281,26 @@ fn build_install(app: AppHandle, jar: String, target_dir: String) -> Result<Stri
     Ok(dest.to_string_lossy().to_string())
 }
 
+// ---- Doppelte Mods ---------------------------------------------------------------------
+
+#[tauri::command]
+async fn duplicates_find(dir: String, prefer: Vec<String>) -> Result<Vec<duplicates::DupGroup>, String> {
+    if dir.trim().is_empty() {
+        return Err("Kein Ordner ausgewählt.".into());
+    }
+    tokio::task::spawn_blocking(move || duplicates::find(&PathBuf::from(dir), &prefer))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn duplicates_remove(dir: String, files: Vec<String>) -> Result<duplicates::CleanupResult, String> {
+    if files.is_empty() {
+        return Err("Nichts ausgewählt.".into());
+    }
+    duplicates::move_away(&PathBuf::from(dir), &files)
+}
+
 // ---- Weitere Dateien übernehmen ----------------------------------------------------------
 
 #[tauri::command]
@@ -414,7 +435,9 @@ pub fn run() {
             override_check,
             override_install,
             migrate_scan,
-            migrate_copy
+            migrate_copy,
+            duplicates_find,
+            duplicates_remove
         ])
         .run(tauri::generate_context!())
         .expect("ModSync konnte nicht gestartet werden");

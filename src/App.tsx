@@ -19,6 +19,8 @@ import Results from "./Results";
 import SettingsDialog from "./SettingsDialog";
 import BuildDialog from "./BuildDialog";
 import MigrateDialog from "./MigrateDialog";
+import DuplicatesDialog from "./DuplicatesDialog";
+import type { DupGroup } from "./api";
 import type { ResultRow } from "./api";
 
 const DEFAULT_SETTINGS: Settings = {
@@ -89,6 +91,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [buildRow, setBuildRow] = useState<ResultRow | null>(null);
   const [showMigrate, setShowMigrate] = useState(false);
+  const [dupes, setDupes] = useState<{ prefer: string[]; initial?: DupGroup[] } | null>(null);
   const saveTimer = useRef<number | undefined>(undefined);
 
   // ---- Start ----------------------------------------------------------------------------
@@ -189,7 +192,9 @@ export default function App() {
       setReportTarget(JSON.stringify(t));
       setSelected(
         new Set(
-          r.rows.filter((x) => x.status === "available" && x.candidate?.downloadUrl).map((x) => x.key),
+          r.rows
+            .filter((x) => x.status === "available" && x.candidate?.downloadUrl && x.matchKind !== "modId")
+            .map((x) => x.key),
         ),
       );
     } catch (e) {
@@ -238,6 +243,12 @@ export default function App() {
           (failed ? `, ${failed} fehlgeschlagen` : "") +
           ".",
       );
+      // Nach der Installation auf doppelte Mods prüfen
+      const installed = res.filter((x) => x.outcome === "installed" || x.outcome === "skipped").map((x) => x.fileName);
+      api
+        .duplicatesFind(settings.targetDir, installed)
+        .then((g) => g.length > 0 && setDupes({ prefer: installed, initial: g }))
+        .catch(() => {});
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -552,6 +563,14 @@ export default function App() {
               )}
               <div className="spacer-bar" />
               <button
+                className="btn ghost"
+                disabled={!!busy || !settings.targetDir}
+                title="Prüfen, ob eine Mod mehrfach im Zielordner liegt"
+                onClick={() => setDupes({ prefer: [] })}
+              >
+                Doppelte prüfen
+              </button>
+              <button
                 className="btn"
                 disabled={!!busy || !settings.targetDir || !settings.sourceDir || sameFolder}
                 title="Configs, Einstellungen, Screenshots, Welten … von der alten in die neue Instanz kopieren"
@@ -578,6 +597,16 @@ export default function App() {
           targetDir={settings.targetDir}
           onPickTargetDir={pickTargetDir}
           onClose={() => setBuildRow(null)}
+          onDone={(m) => setNotice(m)}
+        />
+      )}
+
+      {dupes && (
+        <DuplicatesDialog
+          dir={settings.targetDir}
+          prefer={dupes.prefer}
+          initial={dupes.initial}
+          onClose={() => setDupes(null)}
           onDone={(m) => setNotice(m)}
         />
       )}

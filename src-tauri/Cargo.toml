@@ -1,7 +1,8 @@
 [package]
 name = "modsync"
-version = "0.3.0"
+version = "0.4.0"
 description = "Findet passende Mod-Versionen auf Modrinth und CurseForge und installiert sie"
+license = "MIT"
 edition = "2021"
 
 [lib]

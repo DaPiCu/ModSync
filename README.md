@@ -1,232 +1,119 @@
 # ModSync
 
-ModSync ist eine Desktop-App für Windows 10 und 11. Sie nimmt den `mods`-Ordner einer bestehenden Minecraft-Instanz, sucht jede Mod auf **Modrinth** und **CurseForge** und zeigt, ob es eine Version für deine Ziel-Minecraft-Version und den gewählten Loader gibt. Die gefundenen Mods lädt sie in einen Ordner deiner Wahl.
+**Minecraft-Mods mit einem Klick auf eine andere Version bringen.**
 
-Gibt es eine Mod nicht für die Zielversion, kann ModSync versuchen, sie **selbst zu bauen** (experimentell, siehe unten).
+ModSync liest den `mods`-Ordner deiner alten Instanz, sucht jede Mod auf **Modrinth** und **CurseForge** für die neue Minecraft-Version und installiert sie in die neue Instanz. Gibt es eine Mod noch nicht, kann ModSync versuchen, sie selbst zu bauen.
 
-![ModSync – Ergebnisansicht](docs/screenshot.png)
+Für Windows 10 und 11 · Fabric, Quilt, NeoForge und Forge
 
-## Download & erster Start
+![ModSync](docs/screenshot.png)
 
-Den Installer `ModSync_x.y.z_x64-setup.exe` herunterladen und starten. Eine neue Version wird einfach über die alte installiert. Einstellungen und CurseForge-Key bleiben erhalten.
+## Download
 
-### „Der Computer wurde durch Windows geschützt“
+👉 **[Neueste Version unter „Releases“](https://github.com/DaPiCu/ModSync/releases/latest)**: die `ModSync_…_x64-setup.exe` herunterladen und starten.
 
-Beim ersten Start zeigt Windows (Microsoft Defender SmartScreen) wahrscheinlich diesen blauen Hinweis. Das liegt nur daran, dass ModSync nicht mit einem kostenpflichtigen Code-Signing-Zertifikat signiert ist. Windows kennt die Datei deshalb noch nicht.
+Updates installierst du einfach über die alte Version drüber. Einstellungen und CurseForge-Key bleiben dabei erhalten.
+
+<details>
+<summary><b>Windows warnt beim ersten Start („Der Computer wurde durch Windows geschützt“)</b></summary>
+
+Das passiert, weil ModSync nicht mit einem kostenpflichtigen Zertifikat signiert ist. Klicke auf **Weitere Informationen → Trotzdem ausführen**.
 
 ![Windows-SmartScreen-Hinweis](https://drive.dapicu.com/u/aJLTRZ.png)
 
-So geht es weiter: **Weitere Informationen → Trotzdem ausführen**
-
-### VirusTotal-Scan
-
-Der Installer von Version 0.2.0 wurde bei VirusTotal mit 70 Virenscannern geprüft: **[Ergebnis ansehen](https://www.virustotal.com/gui/file/a78ffd754d8d2fb71db17ba45c833dcdb914662eb251f9f9f6b7f3d13caf51c2)**
+Zum Prüfen: Jedes Release enthält die SHA-256-Prüfsumme des Installers und einen VirusTotal-Link. Der Installer wird automatisch von GitHub aus genau diesem Quellcode gebaut. [Beispiel: VirusTotal-Scan von Version 0.2.0](https://www.virustotal.com/gui/file/a78ffd754d8d2fb71db17ba45c833dcdb914662eb251f9f9f6b7f3d13caf51c2). 68 von 70 Scannern finden nichts, zwei verhaltensbasierte Scanner schlagen an, wie es bei neuen, unsignierten Programmen häufig vorkommt.
 
 ![VirusTotal-Scan von ModSync 0.2.0](docs/virustotal.png)
+</details>
 
-68 von 70 Scannern finden nichts. Zwei Scanner, die nach Verhaltensmustern bewerten (Arctic Wolf, SecureAge), schlagen an. Das passiert bei neuen, unsignierten Programmen häufig. Bekannte Scanner wie BitDefender, Avast, AVG, CrowdStrike und ClamAV melden nichts. Der komplette Quellcode liegt in diesem Repository, und der Installer wird automatisch von GitHub Actions aus genau diesem Code gebaut.
+## Was ModSync kann
 
-SHA-256 des Installers 0.2.0:
-```
-a78ffd754d8d2fb71db17ba45c833dcdb914662eb251f9f9f6b7f3d13caf51c2
-```
-Prüfen unter Windows: `Get-FileHash .\ModSync_0.2.0_x64-setup.exe`
+| | |
+|---|---|
+| 🔍 **Mods finden** | Erkennt jede Datei per Prüfsumme auf Modrinth und CurseForge und sucht die passende Version für deine Zielversion und deinen Loader. Pflicht-Abhängigkeiten wie Fabric API kommen automatisch mit. |
+| ⬇️ **Installieren** | Lädt alles in einen Ordner deiner Wahl. Jede Datei wird geprüft, und nichts wird überschrieben. |
+| 🧹 **Doppelte Mods aufräumen** | Liegt eine Mod mehrfach im Ordner (häufige Absturzursache), schlägt ModSync vor, die alte Version in eine Sicherung zu verschieben. |
+| 📁 **Weitere Dateien übernehmen** | Einstellungen & Tastenbelegung (`options.txt`), Configs, Server-Liste, Ressourcen- und Shaderpakete, Screenshots, Welten, Schematics, Karten-Daten. Du wählst aus, was mitkommt. |
+| 🛠️ **Selbst bauen** *(experimentell)* | Für Mods ohne passende Version: Quellcode holen, Build-Konfiguration anpassen, neu bauen. |
 
-## Funktionen
+## So geht’s
 
-- **Mods per Prüfsumme erkennen:** SHA-512 für Modrinth, Fingerprint (MurmurHash2) für CurseForge. Dateinamen spielen keine Rolle.
-- **Fallback über die Mod-ID:** Wird eine Datei nicht per Prüfsumme erkannt, wird über die Mod-ID aus `fabric.mod.json`, `quilt.mod.json` oder `mods.toml` gesucht. Solche Treffer sind als „Mod-ID-Treffer“ markiert und sollten kurz geprüft werden.
-- **Zielauswahl:** beliebige Minecraft-Version (Liste live von Modrinth, Snapshots optional) und Loader (Fabric, Quilt, NeoForge, Forge). Beta- und Alpha-Versionen kannst du freischalten.
-- **Abhängigkeiten:** Pflicht-Abhängigkeiten wie Fabric API werden automatisch gefunden und mit angeboten.
-- **Status pro Mod:** Verfügbar, Bereits passend, Manuell laden, Nicht verfügbar oder Nicht gefunden.
-- **Sichere Installation:**
-  - Nur HTTPS-Downloads.
-  - Jede Datei wird gegen ihre SHA-1-Prüfsumme geprüft.
-  - Vorhandene Dateien werden nie überschrieben.
-  - Kein Schreiben außerhalb des Zielordners.
-- **Gesperrte CurseForge-Downloads:** Manche Autoren verbieten Downloads über Drittprogramme. ModSync zeigt dann einen Link zur Download-Seite an, statt die Sperre zu umgehen.
-- **Bericht kopieren:** Eine Liste aller Mods mit Status und Link für die Zwischenablage.
-- **Sicherer API-Key:** Der CurseForge-API-Key liegt im Windows-Anmeldeinformationsspeicher, nicht in einer Datei.
-- **Weitere Dateien übernehmen (ab 0.3):** Neben den Mods kannst du auswählen, was aus der alten Instanz mit in die neue kommt:
-  - Minecraft-Einstellungen & Tastenbelegung (`options.txt`)
-  - Mod-Configs (`config/`)
-  - Server-Liste (`servers.dat`)
-  - Ressourcen- und Shaderpakete
-  - Screenshots
-  - Welten (`saves/`)
-  - Litematica-Schematics
-  - Karten-Daten (Xaero, JourneyMap, VoxelMap)
-  - weitere Mod-Ordner
-
-  Für jede Kategorie siehst du Anzahl, Größe und wie viele Dateien es im Ziel schon gibt. Vorhandene Dateien werden entweder behalten oder überschrieben. Beim Überschreiben wird vorher eine Sicherung in `.modsync-backup` angelegt. Die alte Instanz bleibt unverändert.
-- **Einstellungen:** Ordner, Version, Loader und Optionen werden gespeichert.
-
-## Selbst bauen (experimentell, ab 0.2)
-
-Bei Mods mit dem Status „Nicht verfügbar“ oder „Nicht gefunden“ erscheint **Selbst bauen …**. Dann passiert Folgendes:
-
-1. **Quelle wählen:** ein GitHub-Repository (wird automatisch von Modrinth, CurseForge oder aus der `fabric.mod.json` übernommen, wenn vorhanden) mit Branch-Vorschlag, oder ein lokaler Projektordner.
-2. **Versionen holen:** ModSync lädt die offizielle Vorlage für die Zielversion. Das ist der passende Branch von [FabricMC/fabric-example-mod](https://github.com/FabricMC/fabric-example-mod) und enthält Loader, Fabric API, Loom, Gradle und Java.
-3. **Nur die Build-Konfiguration anpassen**, und zwar in einer Arbeitskopie:
-   - `gradle.properties` bzw. `gradle/libs.versions.toml`: Minecraft, Loader, Fabric API, Loom, ggf. Yarn
-   - `build.gradle(.kts)`:
-     - Loom-Plugin
-     - Java-Version
-     - bei 26.x zusätzlich: Mappings-Zeile entfernen und `modImplementation` → `implementation`
-   - `gradle-wrapper.properties`: Gradle-Version
-   - `fabric.mod.json`: `minecraft`, `fabricloader`, `java`
-
-   Alle Änderungen werden vor dem Build angezeigt. **Am Java-Code ändert ModSync nichts.**
-4. **Bauen** mit `gradlew build`, Live-Log und Abbrechen-Knopf. Fehlt das passende JDK, kann ModSync Eclipse Temurin herunterladen.
-5. **Ergebnis:**
-   - **Erfolg:** Eine JAR (`…+mc26.2-modsync.jar`). Sie ist kompiliert, aber im Spiel noch nicht getestet.
-   - **Fehler:** Eine Liste der Code-Stellen, die nicht mehr passen.
-
-![Selbst bauen – Plan vor dem Build](docs/build-plan.png)
-
-**Was nicht automatisch geht** (wird vorher erkannt und erklärt):
-- Mods mit **Yarn-Namen** → 26.x: Ab 26.1 gibt es nur noch Mojang-Namen. Dafür müsste der komplette Code umbenannt werden.
-- **Multiloader-Projekte** (Architectury)
-- **Rückportierung** von 26.x auf 1.x
-- Projekte **ohne Gradle-Wrapper**
-
-**Realistisch:** Kleine Versionssprünge bei einfachen Mods klappen oft. Bei großen Sprüngen scheitert der Build meistens an geänderten Minecraft-APIs. Dann zeigt ModSync, welche Stellen im Code angepasst werden müssen.
-
-**Sicherheit:** Ein Gradle-Build führt Code aus dem Projekt aus. ModSync baut deshalb erst nach ausdrücklicher Bestätigung. Nur Quellen nutzen, denen du vertraust.
-
-**Versionssperre aufheben:** Für vorhandene Fabric-JARs gibt es als zweite Option die offizielle Fabric-Funktion [Dependency Overrides](https://docs.fabricmc.net/players/troubleshooting/dependency-overrides). ModSync kopiert die unveränderte JAR und schreibt einen Eintrag in `config/fabric_loader_dependencies.json`. Das funktioniert nur bei kleinen Sprüngen. Bei 1.x → 26.x wird es abgelehnt, weil alte JARs dort grundsätzlich nicht laden.
-
-**Ablage:**
-- Arbeitskopien, Logs und gebaute JARs: `%LOCALAPPDATA%\net.dapicu.modsync\builds\`. Die letzten 12 werden behalten.
-- Heruntergeladene JDKs: `…\jdks\`
-
-Selbst gebaute Mods nur privat nutzen und nicht weiterverbreiten. Das hängt von der Lizenz der jeweiligen Mod ab.
-
-## Voraussetzungen zum Bauen (einmalig)
-
-1. **Node.js 20 oder neuer:** https://nodejs.org
-2. **Rust:** https://rustup.rs (Standardinstallation, Toolchain `stable-x86_64-pc-windows-msvc`).
-3. **Microsoft C++ Build Tools:** https://visualstudio.microsoft.com/visual-cpp-build-tools/. Bei der Installation „Desktopentwicklung mit C++“ auswählen.
-4. **WebView2:** Ist unter Windows 10 und 11 bereits vorinstalliert.
-
-Alternativ ohne lokale Installation: Das Projekt in ein GitHub-Repository hochladen und unter **Actions → Windows-Build → Run workflow** starten. Der fertige Installer liegt danach als Artefakt „ModSync-Windows“ am Workflow-Lauf.
-
-## Starten und Bauen
-
-```powershell
-cd modsync
-npm install
-
-# Entwicklungsmodus (Fenster öffnet sich, Änderungen am UI werden live übernommen)
-npm run tauri dev
-
-# Fertigen Installer bauen
-npm run tauri build
-```
-
-Nach `npm run tauri build` liegen hier:
-
-- Installer (NSIS): `src-tauri\target\release\bundle\nsis\ModSync_0.3.0_x64-setup.exe`
-- MSI: `src-tauri\target\release\bundle\msi\ModSync_0.3.0_x64_en-US.msi`
-- Programm ohne Installation: `src-tauri\target\release\modsync.exe`
-
-Der erste Build dauert einige Minuten, weil alle Rust-Abhängigkeiten kompiliert werden.
-
-## CurseForge einrichten (optional)
-
-Modrinth funktioniert sofort. Für CurseForge braucht man einen eigenen, kostenlosen API-Key:
-
-1. Auf https://console.curseforge.com anmelden.
-2. Unter „API keys“ den Key kopieren. Neue Konten müssen eventuell erst freigeschaltet werden.
-3. In ModSync oben rechts auf **CurseForge nicht eingerichtet** klicken, den Key einfügen und auf **Speichern** klicken. Der Key wird dabei sofort getestet.
-
-## Benutzung
-
-1. **Vorhandene Mods → Wählen:** z. B. `…\PrismLauncher\instances\<Instanz>\minecraft\mods`
-2. Minecraft-Zielversion und Loader wählen.
+1. **Vorhandene Mods → Wählen:** den `mods`-Ordner der alten Instanz, z. B. `…\PrismLauncher\instances\1.21.11\minecraft\mods`
+2. **Zielversion** und **Loader** wählen.
 3. **Verfügbarkeit prüfen**
-4. Unten einen **Zielordner** wählen. Nimm am besten den `mods`-Ordner einer neuen, leeren Instanz und nicht den Quellordner, sonst liegen alte und neue Versionen nebeneinander.
-5. **Mods installieren**
+4. Unten den `mods`-Ordner der **neuen** Instanz wählen und **Mods installieren**.
+5. Optional: **Weitere Dateien übernehmen …** und **Doppelte prüfen**.
 
-Bei „Manuell laden“ öffnet der Link die passende Datei-Seite auf CurseForge.
+**Bedeutung der Status:**
 
-6. Optional: **Weitere Dateien übernehmen …** – Configs, Einstellungen, Screenshots usw. auswählen und in die neue Instanz kopieren. Dafür müssen Quelle und Ziel jeweils der `mods`-Ordner einer Instanz sein, denn ModSync nimmt den Ordner darüber als Instanzordner.
+| Status | Bedeutung |
+|---|---|
+| Verfügbar | Wird installiert. |
+| Bereits passend | Die Datei passt schon zur Zielversion. |
+| Manuell laden | Der Autor erlaubt nur den Download über CurseForge. Der Link führt direkt zur Datei. |
+| Nicht verfügbar | Die Mod gibt es (noch) nicht für die Zielversion. Hier kannst du „Selbst bauen …“ versuchen. |
+| Mod-ID-Treffer | Gefunden über den Namen statt über die Prüfsumme. Kurz prüfen, ob es die richtige Mod ist (nicht vorausgewählt). |
 
 ![Weitere Dateien übernehmen](docs/migrate.png)
 
-**Tastenbelegung & Einstellungen:** Die `options.txt` einfach mitnehmen. Minecraft wandelt eine Datei aus einer älteren Version beim ersten Start selbst um. Eine Extra-Mod ist dafür nicht nötig. Mods wie *StandardSettings* (setzt Einstellungen bei jeder neuen Welt zurück, für Speedruns) oder *Default Options* (Standardwerte für Modpacks) sind für etwas anderes gedacht. Ihre Dateien liegen im `config`-Ordner und werden mit den Configs übernommen.
+## Selbst bauen (experimentell)
 
-## Wie die Suche funktioniert
+Bei „Nicht verfügbar“ erscheint **Selbst bauen …**:
 
-1. Alle `.jar`-Dateien im Ordner werden gehasht und ihre Metadaten gelesen.
-2. Modrinth bekommt alle SHA-512-Hashes in einem Aufruf (`POST /v2/version_files`). CurseForge bekommt alle Fingerprints (`POST /v1/fingerprints/432`).
-3. Für jedes erkannte Projekt werden die Versionen für Zielversion und Loader abgefragt. Gewählt wird die neueste erlaubte Version, Modrinth wird bevorzugt.
-4. Pflicht-Abhängigkeiten der gewählten Versionen werden auf die gleiche Weise aufgelöst, in mehreren Runden.
+1. **Quelle wählen:** Das GitHub-Repo wird automatisch erkannt, und der passende Branch wird vorgeschlagen. Alternativ wählst du einen lokalen Ordner mit dem Quellcode.
 
-Modrinth-Abfragen laufen ohne Anmeldung. Gesendet wird nur ein User-Agent (`DaPiCu/ModSync/<Version>`).
+   ![Quelle wählen](docs/build-source.png)
 
-## Grenzen
+2. **Analysieren & anpassen:** ModSync holt die passenden Versionen aus der offiziellen [Fabric-Vorlage](https://github.com/FabricMC/fabric-example-mod) und ändert **nur die Build-Konfiguration**: Gradle, Loom, Loader, Fabric API, Java und `fabric.mod.json`. Vor dem Bauen siehst du jede Änderung.
 
-- **Keine Portierung:** Gibt es für eine Mod keine Version für die Zielversion, kann ModSync sie nicht erzeugen. Sie wird dann als „Nicht verfügbar“ angezeigt.
-- **Andere Quellen:** Mods von GitHub, Discord oder selbst gebaute Mods werden nicht gefunden („Nicht gefunden“).
-- **Mod-ID-Treffer:** Treffer über die Mod-ID können in seltenen Fällen eine andere Mod mit gleichem Slug sein. Deshalb sind sie markiert.
-- **Kompatibilität untereinander:** ModSync prüft nicht, ob die gefundenen Versionen untereinander kompatibel sind. Es prüft nur Minecraft-Version und Loader.
+   ![Plan vor dem Build](docs/build-plan.png)
 
-## Fehlerbehebung
+3. **Bauen:** Bestätigen, dass Code aus dem Projekt ausgeführt werden darf, dann startet der Build mit Live-Log. Fehlt Java, lädt ModSync es auf Wunsch herunter.
+4. **Ergebnis:**
+   - **Erfolg:** Eine JAR zum Installieren. Sie ist kompiliert, im Spiel aber noch nicht getestet, also erst in einer Test-Instanz ausprobieren.
+   - **Fehler:** Eine Liste der Code-Stellen, die für die neue Version angepasst werden müssen.
+
+**Gut geeignet:** kleine Versionssprünge (z. B. 26.1 → 26.3) bei einfachen Mods.
+
+**Nicht automatisch möglich** (wird vorher erkannt und erklärt):
+- Mods mit Yarn-Namen, die auf 26.x sollen
+- Multiloader-Projekte (Architectury)
+- Rückportierungen von 26.x auf 1.x
+
+Selbst gebaute Mods sind nur für den eigenen Gebrauch, nicht zum Weiterverbreiten.
+
+Als Alternative gibt es den Reiter **„Versionssperre aufheben“**. Er installiert die unveränderte JAR und erlaubt sie per offiziellem Fabric-Override für die neue Version. Das klappt nur bei kleinen Sprüngen und ist Glückssache.
+
+## CurseForge einrichten (optional)
+
+Modrinth funktioniert ohne Anmeldung. Für CurseForge brauchst du einen kostenlosen API-Key von [console.curseforge.com](https://console.curseforge.com/). Trag ihn in ModSync oben rechts ein. Er wird im Windows-Anmeldeinformationsspeicher abgelegt.
+
+## Häufige Probleme
 
 | Problem | Lösung |
 |---|---|
-| `link.exe not found` beim Bauen | Microsoft C++ Build Tools mit „Desktopentwicklung mit C++“ installieren, dann ein neues Terminal öffnen. |
-| `cargo` / `rustc` nicht gefunden | Nach der Rust-Installation ein neues Terminal öffnen oder neu anmelden. |
-| „Keine Verbindung zu Modrinth“ | Internet, Proxy oder Firewall prüfen. Die Versionsliste lässt sich mit „erneut versuchen“ neu laden, oder die Version von Hand eintragen. |
-| „CurseForge lehnt den API-Key ab“ | Den Key in der CurseForge-Konsole prüfen. Neue Keys sind manchmal erst nach Freischaltung gültig. |
-| „Zu viele Anfragen“ | Kurz warten und erneut prüfen (Rate-Limit der Plattform). |
-| „Eine andere Datei mit gleichem Namen existiert bereits“ | ModSync überschreibt nichts. Die alte Datei im Zielordner selbst entfernen. |
-| „Prüfsumme stimmt nicht“ | Der Download war beschädigt und wurde verworfen. Einfach erneut installieren. |
-| Selbst bauen: „Could not resolve …“ | Eine Abhängigkeit (oft eine andere Mod wie Mod Menu) gibt es für die Zielversion nicht. Die Version in `gradle.properties` der Arbeitskopie anpassen, oder die Abhängigkeit entfernen. |
-| Selbst bauen: „cannot find symbol“ | Der Code nutzt Minecraft-Funktionen, die es nicht mehr gibt. Das muss im Code angepasst werden. |
-| Selbst bauen: erster Build dauert lange | Gradle lädt beim ersten Mal Minecraft und alle Bibliotheken herunter (mehrere Minuten). Danach geht es schneller. |
-| „GitHub-Anfragelimit erreicht“ | GitHub erlaubt ohne Anmeldung 60 Anfragen pro Stunde. Kurz warten oder den Quellcode als lokalen Ordner wählen. |
+| Spiel stürzt nach dem Update ab | Zuerst **Doppelte prüfen**. Danach den Crash-Log ansehen: Oft passt eine einzelne Mod nicht zur neuen Fabric API. |
+| „Keine Verbindung zu Modrinth“ | Internet oder Firewall prüfen. |
+| „CurseForge lehnt den API-Key ab“ | Key in der CurseForge-Konsole prüfen. Neue Keys müssen manchmal erst freigeschaltet werden. |
+| Selbst bauen: „Could not resolve …“ | Eine Abhängigkeit (z. B. Mod Menu, YACL) gibt es für die Zielversion nicht. Deren Version in der Arbeitskopie (`gradle.properties`) anpassen. |
+| Selbst bauen: „cannot find symbol“ | Der Code nutzt Minecraft-Funktionen, die es nicht mehr gibt, und muss von Hand angepasst werden. |
+| Etwas rückgängig machen | Ersetzte Configs und aufgeräumte Mods liegen in `.modsync-backup` neben dem `mods`-Ordner. |
 
-## Entwicklung
+## Für Entwickler
 
-```
-modsync/
-├─ src/                    React-Oberfläche (TypeScript)
-│  ├─ App.tsx              Hauptansicht, Ablauf
-│  ├─ Results.tsx          Ergebnisliste mit Filtern
-│  ├─ SettingsDialog.tsx   CurseForge-Key
-│  ├─ BuildDialog.tsx      Selbst bauen / Versionssperre aufheben
-│  ├─ MigrateDialog.tsx    Weitere Dateien übernehmen
-│  └─ api.ts               Typen + Aufrufe ins Rust-Backend
-└─ src-tauri/              Rust-Backend
-   ├─ src/scan.rs          JAR-Scan, Hashes, Metadaten
-   ├─ src/modrinth.rs      Modrinth-API + Versionsauswahl
-   ├─ src/curseforge.rs    CurseForge-API + Dateiauswahl
-   ├─ src/resolve.rs       Erkennung, Suche, Abhängigkeiten
-   ├─ src/install.rs       Download, Prüfsumme, Schutz vor Überschreiben
-   ├─ src/settings.rs      Einstellungen + Key im Windows-Tresor
-   ├─ src/template.rs      Offizielle Versionsvorlage (fabric-example-mod)
-   ├─ src/sources.rs       GitHub-Quellcode / lokaler Ordner
-   ├─ src/patcher.rs       Build-Konfiguration anpassen, Blocker erkennen
-   ├─ src/jdk.rs           JDK finden / herunterladen
-   ├─ src/gradle.rs        Build ausführen, Fehler zusammenfassen
-   ├─ src/builder.rs       Ablauf „Selbst bauen“
-   ├─ src/overrides.rs     Versionssperre per Dependency Override
-   ├─ src/migrate.rs       Weitere Dateien übernehmen (Configs, options.txt, …)
-   └─ tests/               End-to-End-Tests gegen nachgebaute APIs
-```
-
-Patcher von Hand auf einen Ordner anwenden (Entwicklerwerkzeug):
+ModSync ist eine [Tauri](https://tauri.app)-App: React/TypeScript-Oberfläche (`src/`), Rust-Backend (`src-tauri/`).
 
 ```powershell
-cargo run --manifest-path src-tauri/Cargo.toml --example patch_dir -- <Projektordner> src-tauri/tests/fixtures/template-26.2
-```
-
-Tests ausführen:
-
-```powershell
+npm install
+npm run tauri dev      # Entwicklungsmodus
+npm run tauri build    # Installer bauen → src-tauri\target\release\bundle\nsis\
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Zu Testzwecken lassen sich die API-Adressen über die Umgebungsvariablen `MODSYNC_MODRINTH_BASE` und `MODSYNC_CURSEFORGE_BASE` umbiegen, der Key über `MODSYNC_CURSEFORGE_KEY`.
+Dafür brauchst du [Node.js](https://nodejs.org), [Rust](https://rustup.rs) und die [C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) („Desktopentwicklung mit C++“).
+
+**Release erstellen:** Einen Tag pushen (`git tag v0.4.0 && git push origin v0.4.0`). GitHub Actions baut den Installer und legt das Release mit Prüfsumme automatisch an.
+
+## Lizenz
+
+[MIT](LICENSE) © DaPiCu
